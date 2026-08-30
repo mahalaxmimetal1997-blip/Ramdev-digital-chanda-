@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f36b08">
+<title>रामदेव डिजिटल चंदा</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:#fff6ed;color:#27130b}
+.wrap{max-width:480px;margin:auto;min-height:100vh;padding:18px 14px 30px}
+.hero{background:linear-gradient(145deg,#ff7900,#a71935);color:white;border-radius:26px;padding:25px 18px;text-align:center;box-shadow:0 12px 30px #9e2b1930}
+h1{font-size:23px;margin:0 0 8px;font-weight:900}.event{font-size:17px;font-weight:900}.jai{margin-top:8px;font-size:14px}
+.card{background:white;border-radius:24px;padding:18px;margin-top:14px;box-shadow:0 8px 24px #8b2b160f;border:1px solid #f0ded1}
+label{display:block;font-size:14px;font-weight:800;margin:12px 0 6px;color:#754c3b}
+input{width:100%;font:inherit;font-size:19px;padding:15px;border:2px solid #ead7ca;border-radius:15px;outline:none}
+input:focus{border-color:#f36b08}.btn{width:100%;border:0;border-radius:16px;padding:16px;font:inherit;font-size:18px;font-weight:900;cursor:pointer;margin-top:15px}
+.primary{background:linear-gradient(135deg,#ff7900,#c01c35);color:white}.secondary{background:#fff0e5;color:#9f2133}
+.receipt{display:none}.receiptBox{border:3px solid #a71c32;border-radius:20px;padding:20px;background:#fff;position:relative;overflow:hidden}
+.receiptBox:before{content:"🚩";position:absolute;right:12px;top:5px;font-size:35px;opacity:.12}
+.rhead{text-align:center;border-bottom:1px dashed #b88b7d;padding-bottom:12px}.rorg{font-size:20px;font-weight:900;color:#a71c32}.rev{font-weight:900;color:#df6500;margin-top:4px}.rjai{font-size:13px;margin-top:4px}
+.meta{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin:15px 0}.line{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #eee}.line span{color:#795c4f}.amount{font-size:27px;font-weight:1000;color:#a71c32}
+.sign{text-align:right;margin-top:28px;font-size:12px}.thanks{text-align:center;margin-top:18px;font-weight:800;color:#a71c32}
+.small{text-align:center;color:#80675b;font-size:12px;margin-top:12px}
+@media print{body{background:#fff}.wrap>*:not(.receipt){display:none!important}.receipt{display:block!important;padding:15mm}.receiptBox{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>🚩 रामदेव युवा मंडल अहमदाबाद 🚩</h1>
+    <div class="event">🌺 9वीं बार पैदल यात्रा – 2026 🌺</div>
+    <div class="jai">🙏 जय बाबा रामदेव जी 🙏</div>
+  </div>
+
+  <div class="card">
+    <label>👤 नाम</label>
+    <input id="name" type="text" placeholder="नाम लिखें" autocomplete="off">
+    <label>💰 राशि</label>
+    <input id="amount" type="number" inputmode="numeric" placeholder="राशि लिखें" min="1">
+    <button class="btn primary" onclick="makeReceipt()">🧾 रसीद बनाएं</button>
+    <div class="small">सिर्फ नाम और राशि भरें</div>
+  </div>
+
+  <div class="receipt" id="receipt">
+    <div class="receiptBox">
+      <div class="rhead">
+        <div class="rorg">🚩 रामदेव युवा मंडल अहमदाबाद 🚩</div>
+        <div class="rev">🌺 9वीं बार पैदल यात्रा – 2026 🌺</div>
+        <div class="rjai">🙏 जय बाबा रामदेव जी 🙏</div>
+      </div>
+      <div class="meta"><span id="rno"></span><span id="rdate"></span></div>
+      <div class="line"><span>नाम</span><b id="rname"></b></div>
+      <div class="line"><span>प्राप्त राशि</span><b class="amount" id="ramount"></b></div>
+      <div class="sign">________________<br>अधिकृत हस्ताक्षर</div>
+      <div class="thanks">🙏 सहयोग के लिए धन्यवाद 🙏</div>
+    </div>
+    <button class="btn primary" onclick="window.print()">🖨️ रसीद प्रिंट / PDF</button>
+    <button class="btn secondary" onclick="share()">📲 WhatsApp पर भेजें</button>
+    <button class="btn secondary" onclick="newReceipt()">➕ नई रसीद</button>
+  </div>
+</div>
+<script>
+function nextNo(){let n=Number(localStorage.getItem("ramdev_no")||0)+1;localStorage.setItem("ramdev_no",n);return String(n).padStart(3,"0")}
+function today(){return new Date().toLocaleDateString("hi-IN",{day:"2-digit",month:"2-digit",year:"numeric"})}
+let current={};
+function makeReceipt(){
+ const name=document.getElementById("name").value.trim();
+ const amount=Number(document.getElementById("amount").value);
+ if(!name||!amount){alert("कृपया नाम और राशि भरें।");return}
+ current={name,amount,no:nextNo(),date:today()};
+ document.getElementById("rno").textContent="रसीद नं. "+current.no;
+ document.getElementById("rdate").textContent="दिनांक: "+current.date;
+ document.getElementById("rname").textContent=current.name;
+ document.getElementById("ramount").textContent="₹ "+new Intl.NumberFormat("en-IN").format(current.amount);
+ document.querySelector(".hero").style.display="none";
+ document.querySelector(".card").style.display="none";
+ document.getElementById("receipt").style.display="block";
+}
+function newReceipt(){
+ document.querySelector(".hero").style.display="block";
+ document.querySelector(".card").style.display="block";
+ document.getElementById("receipt").style.display="none";
+ document.getElementById("name").value="";
+ document.getElementById("amount").value="";
+ document.getElementById("name").focus();
+}
+function share(){
+ const msg=`🚩 रामदेव युवा मंडल अहमदाबाद 🚩%0A🌺 9वीं बार पैदल यात्रा – 2026 🌺%0A🙏 जय बाबा रामदेव जी 🙏%0A%0Aरसीद नं.: ${current.no}%0Aनाम: ${current.name}%0Aराशि: ₹${current.amount}%0Aदिनांक: ${current.date}`;
+ location.href="https://wa.me/?text="+msg;
+}
+</script>
+</body>
+</html>
